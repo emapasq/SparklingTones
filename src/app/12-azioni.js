@@ -471,15 +471,27 @@ async function importaPresetSciolti(grezzi, nomeFile) {
  */
 let ultimaRicercaToneCloud = '';
 
-$('btnToneCloud').addEventListener('click', async () => {
-  const parola = await chiediTesto(tr('cerca su ToneCloud'),
-    tr('Una parola: un artista, un genere, un suono. I toni trovati non vanno ' +
-       'sull\'ampli: entrano in libreria, e da lì li suoni.'),
-    ultimaRicercaToneCloud, { ok: tr('Cerca'), invito: tr('per esempio: placebo') });
-  if (!parola) return;
+/**
+ * Tre porte (3 dicembre 2026, l'utente: «il search è troppo nascosto»): la
+ * nuvola nella casella di ricerca della libreria, l'invito che compare quando
+ * la libreria non trova niente, e la voce in «Impostazioni e backup». Con una
+ * parola già scritta si cerca subito; senza, la si chiede.
+ */
+async function cercaSuToneCloud(parolaData) {
+  let parola = (parolaData || '').trim();
+  if (!parola) {
+    parola = await chiediTesto(tr('cerca su ToneCloud'),
+      tr('Una parola: un artista, un genere, un suono. I toni trovati non vanno ' +
+         'sull\'ampli: entrano in libreria, e da lì li suoni.'),
+      ultimaRicercaToneCloud, { ok: tr('Cerca'), invito: tr('per esempio: placebo') });
+    if (!parola) return;
+  }
   ultimaRicercaToneCloud = parola;
   await mostraPaginaToneCloud(parola, 1);
-});
+}
+
+$('btnToneCloud').addEventListener('click', () => cercaSuToneCloud(''));
+$('btnCercaToneCloud').addEventListener('click', () => cercaSuToneCloud($('search').value));
 
 async function mostraPaginaToneCloud(parola, pagina) {
   logProgress(tr('cerco «{0}» su ToneCloud…', parola));

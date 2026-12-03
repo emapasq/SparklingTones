@@ -46,7 +46,7 @@ pedale/prova-ble/                 firmware del pedale (prova-ble.ino + 01-…11-
 pedale/prova-espansore|usb|display|midi/   sketch di prova (mappatura guidata)
 pcb/basetta/                      basetta stampata v1 (20 ottobre 2026), sorgente tools/genera-basetta.py; pcb/*.kicad_* vecchio, fermo
 tools/                            prove.js, serve.ps1, server-rete.js, wah-ponte.ps1 + wah.html, togli-sfondo/, video-demo/
-test/*.html · giri-*.js            suite: protocol 173, transport 71, store 182, backup 54, dropbox 44; giri: PC 9, telefono 6
+test/*.html · giri-*.js            suite: protocol 173, transport 71, store 182, backup 54, dropbox 44; giri: PC 9, telefono 7
 captures/ reference/ design/      log dell'ampli; sorgenti paulhamsh; proposte grafiche
 ```
 

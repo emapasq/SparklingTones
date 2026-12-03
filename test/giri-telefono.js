@@ -75,6 +75,21 @@ async function bancoConCopia(p, nome, modifica) {
   })()`);
 }
 
+/** ToneCloud senza rete: le due chiamate all'API rispondono con un tono solo, «Spooky Melody». */
+async function reteToneCloudFinta(p) {
+  await p.valuta(`(() => {
+          const tono = {"bpm":120,"type":"jamup_speaker","meta":{"id":"94109418-E7D9-4B99-83F7-DDB11CA5847D","description":"Description for Alternative Preset 1","version":"0.7","icon":"icon.png","name":"Spooky Melody"},"sigpath":[{"params":[{"value":0.5,"index":0},{"value":1,"index":1}],"active":true,"dspId":"bias.noisegate","type":"speaker_fx"},{"params":[{"value":0.35169140497843426,"index":0},{"index":1,"value":0.35416668653488159}],"active":true,"dspId":"Compressor","type":"speaker_fx"},{"dspId":"DistortionTS9","active":false,"type":"speaker_fx","params":[{"index":0,"value":0.27217028977462598},{"index":1,"value":0.64238410596026485},{"index":2,"value":0.59592363287730765}]},{"dspId":"Twin","active":true,"type":"speaker_fx","params":[{"index":0,"value":0.61343339472622072},{"index":1,"value":0.48936181793025896},{"index":2,"value":0.45316683859020085},{"index":3,"value":0.50509119501300881},{"index":4,"value":0.57999999999999996}]},{"dspId":"UniVibe","active":true,"type":"speaker_fx","params":[{"index":0,"value":0.63659793937329168},{"index":1,"value":false},{"index":2,"value":0.49381442106876178}]},{"type":"speaker_fx","active":true,"params":[{"index":0,"value":0.23185778306080745},{"index":1,"value":0.55504142504471998},{"index":2,"value":0.52905450770460027},{"index":3,"value":0.30881356384794589},{"index":4,"value":0}],"dspId":"DelayEchoFilt"},{"type":"speaker_fx","active":true,"params":[{"index":0,"value":0.96304349018179858},{"index":1,"value":0.23208236435185309},{"index":2,"value":0.17639752574588941},{"index":3,"value":0.22476705520049384},{"index":4,"value":0.22816711145898572},{"index":5,"value":0.35714286821229119},{"index":6,"value":0.5}],"dspId":"bias.reverb"}]};
+          const vero = window.fetch;
+          window.fetch = async (url, o) => {
+            if (!String(url).startsWith('https://api.positivegrid.com/')) return vero(url, o);
+            const corpo = /\\/v2\\/preset\\?/.test(url)
+              ? [{ id: 'giro1', name: 'Spooky Melody', creator: { userprofile: { full_name: 'Giro' } } }]
+              : { id: 'giro1', name: 'Spooky Melody', preset_data: JSON.stringify(tono) };
+            return { ok: true, status: 200, text: async () => JSON.stringify(corpo) };
+          };
+        })()`);
+}
+
 module.exports = {
   nome: 'Telefono',
   pagina: 'index.html',
@@ -165,17 +180,7 @@ module.exports = {
               document.removeEventListener('securitypolicyviolation', ascolta); fine(viste); }, 200));
         })`);
         uguale(violazioni, [], 'violazioni della CSP verso ToneCloud');
-        await p.valuta(`(() => {
-          const tono = {"bpm":120,"type":"jamup_speaker","meta":{"id":"94109418-E7D9-4B99-83F7-DDB11CA5847D","description":"Description for Alternative Preset 1","version":"0.7","icon":"icon.png","name":"Spooky Melody"},"sigpath":[{"params":[{"value":0.5,"index":0},{"value":1,"index":1}],"active":true,"dspId":"bias.noisegate","type":"speaker_fx"},{"params":[{"value":0.35169140497843426,"index":0},{"index":1,"value":0.35416668653488159}],"active":true,"dspId":"Compressor","type":"speaker_fx"},{"dspId":"DistortionTS9","active":false,"type":"speaker_fx","params":[{"index":0,"value":0.27217028977462598},{"index":1,"value":0.64238410596026485},{"index":2,"value":0.59592363287730765}]},{"dspId":"Twin","active":true,"type":"speaker_fx","params":[{"index":0,"value":0.61343339472622072},{"index":1,"value":0.48936181793025896},{"index":2,"value":0.45316683859020085},{"index":3,"value":0.50509119501300881},{"index":4,"value":0.57999999999999996}]},{"dspId":"UniVibe","active":true,"type":"speaker_fx","params":[{"index":0,"value":0.63659793937329168},{"index":1,"value":false},{"index":2,"value":0.49381442106876178}]},{"type":"speaker_fx","active":true,"params":[{"index":0,"value":0.23185778306080745},{"index":1,"value":0.55504142504471998},{"index":2,"value":0.52905450770460027},{"index":3,"value":0.30881356384794589},{"index":4,"value":0}],"dspId":"DelayEchoFilt"},{"type":"speaker_fx","active":true,"params":[{"index":0,"value":0.96304349018179858},{"index":1,"value":0.23208236435185309},{"index":2,"value":0.17639752574588941},{"index":3,"value":0.22476705520049384},{"index":4,"value":0.22816711145898572},{"index":5,"value":0.35714286821229119},{"index":6,"value":0.5}],"dspId":"bias.reverb"}]};
-          const vero = window.fetch;
-          window.fetch = async (url, o) => {
-            if (!String(url).startsWith('https://api.positivegrid.com/')) return vero(url, o);
-            const corpo = /\\/v2\\/preset\\?/.test(url)
-              ? [{ id: 'giro1', name: 'Spooky Melody', creator: { userprofile: { full_name: 'Giro' } } }]
-              : { id: 'giro1', name: 'Spooky Melody', preset_data: JSON.stringify(tono) };
-            return { ok: true, status: 200, text: async () => JSON.stringify(corpo) };
-          };
-        })()`);
+        await reteToneCloudFinta(p);
         await p.valuta(`document.getElementById('btnToneCloud').click()`);
         await p.aspetta(`document.querySelector('.velo-elenco .elenco-campo') || null`, 3000, 'il campo della ricerca');
         await p.valuta(`(() => { const v = document.querySelector('.velo-elenco');
@@ -189,6 +194,27 @@ module.exports = {
         await p.valuta(`document.querySelector('.velo-elenco .elenco-azioni button.primary').click()`);
         await p.aspetta(`store.all().then(t => t.some(r => r.name === 'Spooky Melody'))`, 4000, 'il tono in libreria');
         uguale(await p.valuta(`spark.comandi.filter(c => c[0] === 'preset').length`), 0, 'preset mandati all\'ampli');
+      },
+    },
+    {
+      // Le due porte visibili (3 dicembre 2026): l'invito quando la libreria non trova niente, e
+      // la nuvola nella casella, che cerca la parola scritta senza richiederla.
+      nome: 'ToneCloud: l\'invito della libreria vuota e la nuvola nella casella',
+      fai: async p => {
+        await collega(p);
+        await reteToneCloudFinta(p);
+        await p.valuta(`(() => { const c = document.getElementById('search');
+          c.value = 'nessunpresetcosi'; c.dispatchEvent(new Event('input')); })()`);
+        await p.aspetta(`document.querySelector('.invito-tonecloud') || null`, 3000, 'l\'invito a cercare su ToneCloud');
+        await p.valuta(`document.querySelector('.invito-tonecloud').click()`);
+        await p.aspetta(`[...document.querySelectorAll('.velo-elenco .elenco-voce')]
+          .some(b => /Spooky Melody/.test(b.textContent))`, 4000, 'l\'elenco dall\'invito');
+        await p.valuta(`document.querySelector('.velo-elenco').click()`);   // tocco fuori: si chiude
+        await p.aspetta(`!document.querySelector('.velo-elenco')`, 2000, 'l\'elenco chiuso');
+        await p.valuta(`document.getElementById('btnCercaToneCloud').click()`);
+        await p.aspetta(`[...document.querySelectorAll('.velo-elenco .elenco-voce')]
+          .some(b => /Spooky Melody/.test(b.textContent))`, 4000, 'l\'elenco dalla nuvola, senza domanda');
+        uguale(await p.valuta(`!!document.querySelector('.velo-elenco .elenco-campo')`), false, 'campo da riempire');
       },
     },
   ],

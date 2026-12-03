@@ -2147,8 +2147,8 @@ window.LINGUA_EN = {
     "Spark 40",
   "Cerca su ToneCloud":
     "Search ToneCloud",
-  "<strong>«Cerca su ToneCloud»</strong> trova i toni condivisi su ToneCloud di Positive Grid e li mette in libreria, non sull'ampli. Serve la rete. Quelli segnati con 🔒 hanno una licenza e possono usare modelli che l'ampli non ha.":
-    "<strong>«Search ToneCloud»</strong> finds the tones shared on Positive Grid's ToneCloud and puts them in the library, not on the amp. It needs a network connection. Those marked 🔒 have a licence and may use models the amp doesn't have.",
+  "<strong>«Cerca su ToneCloud»</strong> trova i toni condivisi su ToneCloud di Positive Grid e li mette in libreria, non sull'ampli. Serve la rete. Si arriva anche dalla nuvola nella casella di ricerca dei preset. Quelli segnati con 🔒 hanno una licenza e possono usare modelli che l'ampli non ha.":
+    "<strong>«Search ToneCloud»</strong> finds the tones shared on Positive Grid's ToneCloud and puts them in the library, not on the amp. It needs a network connection. You also get there from the cloud in the preset search box. Those marked 🔒 have a licence and may use models the amp doesn't have.",
   "cerca su ToneCloud":
     "search ToneCloud",
   "Una parola: un artista, un genere, un suono. I toni trovati non vanno sull'ampli: entrano in libreria, e da lì li suoni.":
@@ -2177,4 +2177,6 @@ window.LINGUA_EN = {
     "the tone contains no preset I can read",
   "«{0}» da ToneCloud: {1}":
     "«{0}» from ToneCloud: {1}",
+  "Cerca «{0}» su ToneCloud":
+    "Search ToneCloud for «{0}»",
 };

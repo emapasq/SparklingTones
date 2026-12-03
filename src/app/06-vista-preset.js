@@ -95,6 +95,17 @@ function disegnaPreset() {
         'oppure importa un backup da «Altro» → «Impostazioni e backup».')
       : tr('Nessun preset corrisponde alla ricerca.');
     libreria.appendChild(vuoto);
+    // Qui la libreria non ha niente: è il momento in cui la stessa parola
+    // conviene cercarla su ToneCloud (3 dicembre 2026).
+    const parola = (vista.cerca || '').trim();
+    if (parola) {
+      const invito = document.createElement('button');
+      invito.type = 'button';
+      invito.className = 'invito-tonecloud';
+      invito.textContent = tr('Cerca «{0}» su ToneCloud', parola);
+      invito.addEventListener('click', () => cercaSuToneCloud(parola));
+      libreria.appendChild(invito);
+    }
   }
 
   // La scheda aperta sta nel foglio che sale dal basso, anche se il filtro
