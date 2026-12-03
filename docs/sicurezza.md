@@ -489,3 +489,20 @@ file (solo chi ha il token della sua app) può cambiare la libreria. Le difese:
 - un preset arrivato che l'ampli non ha resta fermo a `controllaPreset` prima di partire, come prima;
 - un file rotto o non della libreria ferma il giro con un errore, senza toccare niente
   (`fondiSincro` controlla `format` prima di scrivere).
+
+## ToneCloud — 3 dicembre 2026
+
+Una strada nuova verso fuori: `https://api.positivegrid.com/v2/preset` (ricerca) e `/v2/preset/<id>`
+(dettaglio), aggiunta a `connect-src` della CSP di `index.html` (non di `pc.html`: sul PC non c'è). API
+pubblica e non documentata di Positive Grid, senza account né chiavi; risponde con
+`Access-Control-Allow-Origin: *`. Le difese:
+
+- **niente cookie** (`credentials: 'omit'`): quelli di sessione che l'API imposta non si tengono;
+- **la parola cercata va nell'indirizzo con `URLSearchParams`**, e l'id di un tono passa solo se è
+  `[A-Za-z0-9_-]{1,64}`: un id che arriva dalla risposta non può diventare un altro percorso;
+- risposta oltre 5 MB o oltre 15 s: errore, niente si tocca;
+- i nomi di tono e autore vanno nell'elenco con `textContent` (`apriElenco`) e nella conferma con
+  `testoConNome`;
+- il tono entra **dalla stessa porta di un file importato** (`importaPresetSciolti`): conferma prima,
+  regole della libreria, e **niente parte verso l'ampli**; quando lo si suona, `controllaPreset` ferma i
+  modelli fuori elenco. Coperto dal giro del telefono, che controlla anche che la CSP non la blocchi.

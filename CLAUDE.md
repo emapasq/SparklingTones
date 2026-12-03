@@ -40,13 +40,13 @@ src/spark-protocol.js             encoder/decoder puro — il cuore del progetto
 src/spark-transport.js            BLE: coda di invio, attesa risposte, lettura preset
 src/preset-store.js               libreria IndexedDB: import, backup, banchi, categorie
 src/spark-effetti.js              nomi di effetti e manopole + MODELLI
-src/spark-backup.js · dropbox-sync.js · pedale-ponte.js · pwa.js · snake-pedali.js
+src/spark-backup.js · spark-tonecloud.js · dropbox-sync.js · pedale-ponte.js · pwa.js · snake-pedali.js
 src/lingua.js / lingua-en.js      le lingue (lingua-en.js NON si legge: vedi «L'inglese»)
 pedale/prova-ble/                 firmware del pedale (prova-ble.ino + 01-…11-*.ino, banchi.h)
 pedale/prova-espansore|usb|display|midi/   sketch di prova (mappatura guidata)
 pcb/basetta/                      basetta stampata v1 (20 ottobre 2026), sorgente tools/genera-basetta.py; pcb/*.kicad_* vecchio, fermo
 tools/                            prove.js, serve.ps1, server-rete.js, wah-ponte.ps1 + wah.html, togli-sfondo/, video-demo/
-test/*.html · giri-*.js            suite: protocol 173, transport 71, store 182, backup 41, dropbox 44; giri: PC 8, telefono 5
+test/*.html · giri-*.js            suite: protocol 173, transport 71, store 182, backup 54, dropbox 44; giri: PC 9, telefono 6
 captures/ reference/ design/      log dell'ampli; sorgenti paulhamsh; proposte grafiche
 ```
 

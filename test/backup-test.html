@@ -26,6 +26,7 @@ backup reale dell'app ufficiale.</p>
 
 <script src="../src/spark-protocol.js"></script>
 <script src="../src/spark-backup.js"></script>
+<script src="../src/spark-tonecloud.js"></script>
 <script>
 'use strict';
 
@@ -287,6 +288,57 @@ const percorso = (categoria, uuid) =>
     check('e nemmeno una cosa che non è un oggetto',
           [SparkBackup.trovaPresetUfficiali(null),
            SparkBackup.trovaPresetUfficiali('ciao')], [[], []]);
+  }
+
+  group('ToneCloud');
+  {
+    // Le forme osservate: la ricerca è una lista, il dettaglio porta il preset
+    // in `preset_data` come stringa JSON.
+    const righe = [
+      { id: 'abc123', name: 'Placebo Clean', creator: { userprofile: { full_name: 'Mario' } } },
+      { _id: 'def_456', name: 'Paid Tone', license_tier: 'Premium' },
+      { id: '../x', name: 'id cattivo' },
+      { id: 'senzanome' },
+    ];
+    const r = SparkToneCloud.leggiRisultati(righe);
+    check('la ricerca dà id, nome e autore', r.map(t => [t.id, t.nome, t.autore]),
+          [['abc123', 'Placebo Clean', 'Mario'], ['def_456', 'Paid Tone', '']]);
+    check('una licenza a pagamento si segna', r.map(t => t.libero), [true, false]);
+    check('anche dentro {data: […]}', SparkToneCloud.leggiRisultati({ data: righe }).length, 2);
+    let errore = null;
+    try { SparkToneCloud.leggiRisultati({ boh: 1 }); } catch (err) { errore = err.message; }
+    check('una forma sconosciuta è un errore, non un elenco vuoto',
+          errore, 'formato dei risultati di ToneCloud cambiato');
+
+    const dettaglio = { id: 'abc123', name: 'Placebo Clean', preset_data: JSON.stringify(PRESET_REALE) };
+    check('preset_data come stringa si apre',
+          SparkToneCloud.leggiDettaglio(dettaglio).map(p => p.meta.name), [PRESET_REALE.meta.name]);
+    check('preset_data come oggetto va lo stesso',
+          SparkToneCloud.leggiDettaglio({ preset_data: PRESET_REALE }).length, 1);
+    check('e si converte come un preset dell\'app ufficiale',
+          SparkBackup.convertiPreset(SparkToneCloud.leggiDettaglio(dettaglio)[0], null).name,
+          'Spooky Melody');
+    errore = null;
+    try { SparkToneCloud.leggiDettaglio({ preset_data: '{rotto' }); } catch (err) { errore = err.message; }
+    check('preset_data rotto è un errore', errore, 'preset_data di ToneCloud non leggibile');
+
+    check('la parola va nell\'indirizzo codificata',
+          SparkToneCloud.urlRicerca(' rock & roll ', 2),
+          'https://api.positivegrid.com/v2/preset?preset_for=spark&keyword=rock+%26+roll&page=2&page_size=20&order=popular');
+    errore = null;
+    try { SparkToneCloud.urlDettaglio('../../utenti'); } catch (err) { errore = err.message; }
+    check('un id con caratteri strani non diventa un indirizzo', errore, 'identificativo ToneCloud non valido');
+
+    // La rete finta: niente cookie, e un 500 diventa un errore leggibile.
+    let opzioni = null;
+    const finto = async (url, o) => { opzioni = o; return { ok: true, status: 200, text: async () => JSON.stringify(righe) }; };
+    check('cerca usa la rete passata', (await SparkToneCloud.cerca('x', 1, finto)).length, 2);
+    check('senza cookie', opzioni.credentials, 'omit');
+    errore = null;
+    try {
+      await SparkToneCloud.cerca('x', 1, async () => ({ ok: false, status: 500, text: async () => '' }));
+    } catch (err) { errore = err.message; }
+    check('un errore del server si dice', errore, 'ToneCloud ha risposto 500');
   }
 
   const s = document.getElementById('summary');

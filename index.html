@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- La Content-Security-Policy (17 ottobre 2026): la pagina carica solo i
-     suoi file e parla solo con Dropbox. Se un giorno un
+     suoi file e parla solo con Dropbox e, per ToneCloud, con api.positivegrid.com. Se un giorno un
      testo arrivato da fuori riuscisse a infilare uno script nella pagina, non
      partirebbe, e comunque non potrebbe mandare le chiavi da nessun'altra
      parte. Per questo nell'HTML non c'è nessuno script né `onclick=`: lo
@@ -11,7 +11,7 @@
      `<style>` unico, qualche `style=`): da lì non si ruba niente. Un indirizzo
      nuovo da chiamare con `fetch` va aggiunto a `connect-src`, altrimenti il
      browser lo blocca con un errore in console. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.dropboxapi.com https://content.dropboxapi.com https://api.positivegrid.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>SparklingTones</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -2166,6 +2166,7 @@
   <div class="imp-gruppo">
     <button id="btnExport" class="imp-voce">Esporta la libreria</button>
     <button id="btnImport" class="imp-voce">Importa un file</button>
+    <button id="btnToneCloud" class="imp-voce">Cerca su ToneCloud</button>
     <!-- Niente `accept`: il file si riconosce dal contenuto. Un tono condiviso
          dall'app ufficiale può avere un'estensione che non conosciamo, e con
          un filtro non si riuscirebbe nemmeno a sceglierlo. -->
@@ -2179,6 +2180,9 @@
     restano. Un suono che l'ampli sta già facendo non ha bisogno di nessun file:
     si prende con <strong>«Importa il suono che sta suonando»</strong>, toccando il
     bollino dell'ampli in alto.</p>
+  <p class="imp-nota-sotto"><strong>«Cerca su ToneCloud»</strong> trova i toni condivisi su
+    ToneCloud di Positive Grid e li mette in libreria, non sull'ampli. Serve la rete.
+    Quelli segnati con 🔒 hanno una licenza e possono usare modelli che l'ampli non ha.</p>
 
   <!-- Dropbox: la stessa libreria sul computer e sul telefono. -->
   <h3 class="imp-titolo">Dropbox <button type="button" class="aiuto" data-aiuto="dropbox" aria-label="Spiegazione">?</button></h3>
@@ -2548,6 +2552,7 @@
 <script src="src/preset-store.js"></script>
 <script src="src/pedale-ponte.js"></script>
 <script src="src/spark-backup.js"></script>
+<script src="src/spark-tonecloud.js"></script>
 <script src="src/pwa.js"></script>
 <script src="src/snake-pedali.js"></script>
 <script src="src/app/01-avvio.js"></script>

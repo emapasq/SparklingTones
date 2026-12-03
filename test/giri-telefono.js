@@ -147,5 +147,49 @@ module.exports = {
         uguale(sullAmpli, c[3], 'il valore arrivato all\'ampli finto');
       },
     },
+    {
+      // ToneCloud (3 dicembre 2026): la rete è finta, il resto è l'app vera. Il tono scelto entra
+      // in libreria e all'ampli non arriva niente.
+      nome: 'ToneCloud: un tono cercato entra in libreria, non sull\'ampli',
+      fai: async p => {
+        await collega(p);
+        // La CSP della pagina deve lasciar passare api.positivegrid.com: con la rete finta non lo
+        // si vedrebbe. Una fetch vera (che qui può anche fallire per la rete) non deve violarla.
+        const violazioni = await p.valuta(`new Promise(fine => {
+          const viste = [];
+          const ascolta = e => viste.push(e.blockedURI);
+          document.addEventListener('securitypolicyviolation', ascolta);
+          fetch('https://api.positivegrid.com/v2/preset?preset_for=spark&keyword=x&page_size=1',
+                { credentials: 'omit' }).catch(() => {})
+            .finally(() => setTimeout(() => {
+              document.removeEventListener('securitypolicyviolation', ascolta); fine(viste); }, 200));
+        })`);
+        uguale(violazioni, [], 'violazioni della CSP verso ToneCloud');
+        await p.valuta(`(() => {
+          const tono = {"bpm":120,"type":"jamup_speaker","meta":{"id":"94109418-E7D9-4B99-83F7-DDB11CA5847D","description":"Description for Alternative Preset 1","version":"0.7","icon":"icon.png","name":"Spooky Melody"},"sigpath":[{"params":[{"value":0.5,"index":0},{"value":1,"index":1}],"active":true,"dspId":"bias.noisegate","type":"speaker_fx"},{"params":[{"value":0.35169140497843426,"index":0},{"index":1,"value":0.35416668653488159}],"active":true,"dspId":"Compressor","type":"speaker_fx"},{"dspId":"DistortionTS9","active":false,"type":"speaker_fx","params":[{"index":0,"value":0.27217028977462598},{"index":1,"value":0.64238410596026485},{"index":2,"value":0.59592363287730765}]},{"dspId":"Twin","active":true,"type":"speaker_fx","params":[{"index":0,"value":0.61343339472622072},{"index":1,"value":0.48936181793025896},{"index":2,"value":0.45316683859020085},{"index":3,"value":0.50509119501300881},{"index":4,"value":0.57999999999999996}]},{"dspId":"UniVibe","active":true,"type":"speaker_fx","params":[{"index":0,"value":0.63659793937329168},{"index":1,"value":false},{"index":2,"value":0.49381442106876178}]},{"type":"speaker_fx","active":true,"params":[{"index":0,"value":0.23185778306080745},{"index":1,"value":0.55504142504471998},{"index":2,"value":0.52905450770460027},{"index":3,"value":0.30881356384794589},{"index":4,"value":0}],"dspId":"DelayEchoFilt"},{"type":"speaker_fx","active":true,"params":[{"index":0,"value":0.96304349018179858},{"index":1,"value":0.23208236435185309},{"index":2,"value":0.17639752574588941},{"index":3,"value":0.22476705520049384},{"index":4,"value":0.22816711145898572},{"index":5,"value":0.35714286821229119},{"index":6,"value":0.5}],"dspId":"bias.reverb"}]};
+          const vero = window.fetch;
+          window.fetch = async (url, o) => {
+            if (!String(url).startsWith('https://api.positivegrid.com/')) return vero(url, o);
+            const corpo = /\\/v2\\/preset\\?/.test(url)
+              ? [{ id: 'giro1', name: 'Spooky Melody', creator: { userprofile: { full_name: 'Giro' } } }]
+              : { id: 'giro1', name: 'Spooky Melody', preset_data: JSON.stringify(tono) };
+            return { ok: true, status: 200, text: async () => JSON.stringify(corpo) };
+          };
+        })()`);
+        await p.valuta(`document.getElementById('btnToneCloud').click()`);
+        await p.aspetta(`document.querySelector('.velo-elenco .elenco-campo') || null`, 3000, 'il campo della ricerca');
+        await p.valuta(`(() => { const v = document.querySelector('.velo-elenco');
+          v.querySelector('.elenco-campo').value = 'spooky';
+          v.querySelector('.elenco-azioni button.primary').click(); })()`);
+        await p.aspetta(`[...document.querySelectorAll('.velo-elenco .elenco-voce')]
+          .find(b => /Spooky Melody/.test(b.textContent)) || null`, 4000, 'il tono nell\'elenco');
+        await p.valuta(`[...document.querySelectorAll('.velo-elenco .elenco-voce')]
+          .find(b => /Spooky Melody/.test(b.textContent)).click()`);
+        await p.aspetta(`document.querySelector('.velo-elenco .elenco-azioni button.primary') || null`, 4000, 'la conferma');
+        await p.valuta(`document.querySelector('.velo-elenco .elenco-azioni button.primary').click()`);
+        await p.aspetta(`store.all().then(t => t.some(r => r.name === 'Spooky Melody'))`, 4000, 'il tono in libreria');
+        uguale(await p.valuta(`spark.comandi.filter(c => c[0] === 'preset').length`), 0, 'preset mandati all\'ampli');
+      },
+    },
   ],
 };

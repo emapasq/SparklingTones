@@ -454,6 +454,78 @@ async function importaPresetSciolti(grezzi, nomeFile) {
   if (saltati.length) logLine(tr`${saltati.length} saltati: ${saltati[0]}`);
 }
 
+/* ====================================================================
+   ToneCloud
+   ==================================================================== */
+
+/*
+ * Cercare un tono su ToneCloud e prenderlo in libreria (3 dicembre 2026).
+ * La rete la fa `SparkToneCloud`; qui c'è solo il giro: una parola, l'elenco,
+ * la scelta. Il tono scelto entra **dalla stessa porta di un file importato**
+ * (`importaPresetSciolti`), quindi con la sua conferma e le regole della
+ * libreria, e **non va sull'ampli**: lo si suona da lì come gli altri, e a
+ * quel punto `writePreset` rifiuta i modelli che l'ampli non ha.
+ *
+ * I toni con una licenza a pagamento si vedono, segnati con 🔒: possono usare
+ * modelli che l'ampli non ha sbloccato.
+ */
+let ultimaRicercaToneCloud = '';
+
+$('btnToneCloud').addEventListener('click', async () => {
+  const parola = await chiediTesto(tr('cerca su ToneCloud'),
+    tr('Una parola: un artista, un genere, un suono. I toni trovati non vanno ' +
+       'sull\'ampli: entrano in libreria, e da lì li suoni.'),
+    ultimaRicercaToneCloud, { ok: tr('Cerca'), invito: tr('per esempio: placebo') });
+  if (!parola) return;
+  ultimaRicercaToneCloud = parola;
+  await mostraPaginaToneCloud(parola, 1);
+});
+
+async function mostraPaginaToneCloud(parola, pagina) {
+  logProgress(tr('cerco «{0}» su ToneCloud…', parola));
+  let toni;
+  try {
+    toni = await SparkToneCloud.cerca(parola, pagina);
+  } catch (err) {
+    logLine(tr('ricerca su ToneCloud fallita: {0}', err.message));
+    return;
+  }
+  if (toni.length === 0) {
+    logLine(pagina === 1 ? tr('ToneCloud: nessun tono per «{0}»', parola)
+                         : tr('ToneCloud: non ci sono altri toni per «{0}»', parola));
+    return;
+  }
+  logLine(tr('ToneCloud: {0} toni per «{1}», pagina {2}', toni.length, parola, pagina));
+
+  const voci = toni.map(t => ({
+    testo: (t.libero ? '' : '🔒 ') + t.nome + (t.autore ? ' — ' + t.autore : ''),
+    title: t.libero ? t.nome : tr('{0}: licenza «{1}», può usare modelli da sbloccare', t.nome, t.licenza),
+    valore: t.id,
+  }));
+  if (toni.length >= SparkToneCloud.PER_PAGINA) {
+    voci.push({ testo: tr('Altri risultati…'), valore: '+' });
+  }
+  apriElenco(tr('ToneCloud: «{0}»', parola), voci, null, async scelto => {
+    if (scelto === '+') return mostraPaginaToneCloud(parola, pagina + 1);
+    const tono = toni.find(t => t.id === scelto);
+    await prendiToneCloud(tono);
+  });
+}
+
+async function prendiToneCloud(tono) {
+  logProgress(tr('scarico «{0}» da ToneCloud…', tono.nome));
+  try {
+    const grezzi = await SparkToneCloud.scarica(tono.id);
+    if (grezzi.length === 0) throw new Error(tr('nel tono non c\'è nessun preset che sappia leggere'));
+    await importaPresetSciolti(grezzi, 'ToneCloud');
+    await ricarica();
+    disegnaPreset();
+    disegnaLive();
+  } catch (err) {
+    logLine(tr('«{0}» da ToneCloud: {1}', tono.nome, err.message));
+  }
+}
+
 /** preset_backup.zip dell'app ufficiale: le sue categorie restano fuori. */
 async function importaBackupUfficiale(file, buffer) {
   logLine(tr`leggo ${file.name}…`);

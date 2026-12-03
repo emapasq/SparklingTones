@@ -43,6 +43,7 @@ const GUSCIO = [
   './src/sync-auto.js',
   './src/pedale-ponte.js',
   './src/spark-backup.js',
+  './src/spark-tonecloud.js',
   './src/pwa.js',
   './src/snake-pedali.js',
   './src/sfondo.js',

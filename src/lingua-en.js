@@ -2145,4 +2145,36 @@ window.LINGUA_EN = {
     "Spark 40: messages with block header",
   "Spark 40":
     "Spark 40",
+  "Cerca su ToneCloud":
+    "Search ToneCloud",
+  "<strong>«Cerca su ToneCloud»</strong> trova i toni condivisi su ToneCloud di Positive Grid e li mette in libreria, non sull'ampli. Serve la rete. Quelli segnati con 🔒 hanno una licenza e possono usare modelli che l'ampli non ha.":
+    "<strong>«Search ToneCloud»</strong> finds the tones shared on Positive Grid's ToneCloud and puts them in the library, not on the amp. It needs a network connection. Those marked 🔒 have a licence and may use models the amp doesn't have.",
+  "cerca su ToneCloud":
+    "search ToneCloud",
+  "Una parola: un artista, un genere, un suono. I toni trovati non vanno sull'ampli: entrano in libreria, e da lì li suoni.":
+    "One word: an artist, a genre, a sound. The tones you find don't go to the amp: they go into the library, and you play them from there.",
+  "per esempio: placebo":
+    "for example: placebo",
+  "cerco «{0}» su ToneCloud…":
+    "searching ToneCloud for «{0}»…",
+  "ricerca su ToneCloud fallita: {0}":
+    "ToneCloud search failed: {0}",
+  "ToneCloud: nessun tono per «{0}»":
+    "ToneCloud: no tones for «{0}»",
+  "ToneCloud: non ci sono altri toni per «{0}»":
+    "ToneCloud: no more tones for «{0}»",
+  "ToneCloud: {0} toni per «{1}», pagina {2}":
+    "ToneCloud: {0} tones for «{1}», page {2}",
+  "{0}: licenza «{1}», può usare modelli da sbloccare":
+    "{0}: «{1}» licence, may use models that need unlocking",
+  "Altri risultati…":
+    "More results…",
+  "ToneCloud: «{0}»":
+    "ToneCloud: «{0}»",
+  "scarico «{0}» da ToneCloud…":
+    "downloading «{0}» from ToneCloud…",
+  "nel tono non c'è nessun preset che sappia leggere":
+    "the tone contains no preset I can read",
+  "«{0}» da ToneCloud: {1}":
+    "«{0}» from ToneCloud: {1}",
 };
